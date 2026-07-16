@@ -1,0 +1,1986 @@
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+local s = 1
+local currentPage = 1
+local totalPages = 3
+local UserInputService = game:GetService("UserInputService")
+local speed = 50
+
+-- ======= GUI (СОЗДАЁМ GUI СРАЗУ) =======
+local gui = Instance.new("ScreenGui")
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local gui1 = Instance.new("ScreenGui")
+gui1.Parent = player:WaitForChild("PlayerGui")
+
+local textLabelgg = Instance.new("TextLabel")
+textLabelgg.Parent = gui1
+textLabelgg.Size = UDim2.new(0, 478, 0, 100)
+textLabelgg.Position = UDim2.new(0.5, -239, 0.5, -199.5)
+textLabelgg.BackgroundTransparency = 1
+textLabelgg.Text = "Загрузка"
+textLabelgg.TextColor3 = Color3.new(1, 1, 1)
+textLabelgg.Font = Enum.Font.SourceSansBold
+textLabelgg.TextScaled = true
+
+local frame = Instance.new("Frame")
+frame.Parent = gui
+frame.Size = UDim2.new(0, 478, 0, 399)
+frame.Position = UDim2.new(0.5, -239, 0.5, -199.5)
+frame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+frame.BackgroundTransparency = 0.5
+frame.Visible = true
+local dd = Instance.new("UICorner")
+dd.Parent = frame
+dd.CornerRadius = UDim.new(0.05, 0) 
+local zz = Instance.new("UIStroke")
+zz.Parent = frame
+zz.Thickness = 2.8
+zz.Color = Color3.fromRGB(255, 255, 255)
+
+-- ======= КНОПКИ СЛЕВА (навигация по страницам) =======
+local navButtons = Instance.new("Frame")
+navButtons.Parent = frame
+navButtons.Size = UDim2.new(0, 60, 1, 0)
+navButtons.Position = UDim2.new(0, 0, 0, 0)
+navButtons.BackgroundTransparency = 1
+
+-- Кнопка close
+local close = Instance.new("TextButton")
+close.Parent = navButtons
+close.Position = UDim2.new(0, 430, 0, 5)
+close.Size = UDim2.new(0, 35, 0, 35)
+close.BackgroundColor3 = Color3.fromRGB(165, 0, 0)
+close.BackgroundTransparency = 0.5
+close.Text = "удалить"
+close.TextColor3 = Color3.fromRGB(255, 255, 255)
+close.Font = Enum.Font.FredokaOne
+close.TextSize = 11
+local dd1 = Instance.new("UICorner")
+dd1.Parent = close
+dd1.CornerRadius = UDim.new(0.2, 0) 
+
+-- Кнопка страницы 1 (игрок)
+local btn1 = Instance.new("TextButton")
+btn1.Parent = navButtons
+btn1.Position = UDim2.new(0, 5, 0, 70)
+btn1.Size = UDim2.new(0, 50, 0, 50)
+btn1.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+btn1.BackgroundTransparency = 0.5
+btn1.Text = "Player"
+btn1.TextColor3 = Color3.fromRGB(255, 255, 255)
+btn1.Font = Enum.Font.FredokaOne
+btn1.TextSize = 15
+local dd1 = Instance.new("UICorner")
+dd1.Parent = btn1
+dd1.CornerRadius = UDim.new(0.2, 0) 
+
+-- Кнопка страницы 2 (настройки)
+local btn2 = Instance.new("TextButton")
+btn2.Parent = navButtons
+btn2.Position = UDim2.new(0, 5, 0, 130)
+btn2.Size = UDim2.new(0, 50, 0, 50)
+btn2.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+btn2.BackgroundTransparency = 0.5
+btn2.Text = "Visual"
+btn2.TextColor3 = Color3.fromRGB(255, 255, 255)
+btn2.Font = Enum.Font.FredokaOne
+btn2.TextSize = 15
+local dd2 = Instance.new("UICorner")
+dd2.Parent = btn2
+dd2.CornerRadius = UDim.new(0.2, 0) 
+
+-- Кнопка страницы 3 (инфо)
+local btn3 = Instance.new("TextButton")
+btn3.Parent = navButtons
+btn3.Position = UDim2.new(0, 5, 0, 190)
+btn3.Size = UDim2.new(0, 50, 0, 50)
+btn3.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+btn3.BackgroundTransparency = 0.5
+btn3.Text = "Setting"
+btn3.TextColor3 = Color3.fromRGB(255, 255, 255)
+btn3.Font = Enum.Font.FredokaOne
+btn3.TextSize = 15
+local dd3 = Instance.new("UICorner")
+dd3.Parent = btn3
+dd3.CornerRadius = UDim.new(0.2, 0) 
+
+-- ======= КОНТЕЙНЕР ДЛЯ СТРАНИЦ (с прокруткой) =======
+local pagesContainer = Instance.new("ScrollingFrame")
+pagesContainer.Parent = frame
+pagesContainer.Size = UDim2.new(0.85, 0, 0.76, 0)
+pagesContainer.Position = UDim2.new(0.15, 0, 0, 70)
+pagesContainer.BackgroundTransparency = 1
+pagesContainer.CanvasSize = UDim2.new(0, 0, 10, 0)
+pagesContainer.ScrollBarThickness = 5
+pagesContainer.ScrollBarImageColor3 = Color3.fromRGB(255, 255, 255)
+
+-- ======= СТРАНИЦА 1 (игрок) =======
+local page1 = Instance.new("Frame")
+page1.Parent = pagesContainer
+page1.Size = UDim2.new(1, 0, 1, 0)
+page1.Position = UDim2.new(0, 0, 0, -60)
+page1.BackgroundTransparency = 1
+page1.Visible = true
+
+-- Заголовок
+local textLabel1 = Instance.new("TextLabel")
+textLabel1.Parent = page1
+textLabel1.Position = UDim2.new(0, 10, 0, 60)
+textLabel1.Size = UDim2.new(0, 200, 0, 25)
+textLabel1.BackgroundTransparency = 1
+textLabel1.TextColor3 = Color3.new(1, 1, 1)
+textLabel1.Font = Enum.Font.SourceSansBold
+textLabel1.TextSize = 22
+textLabel1.Text = "Настройка игрока"
+
+-- ===== СТРОКА 1: Скорость ходьбы =====
+local textLabelSpeed = Instance.new("TextLabel")
+textLabelSpeed.Parent = page1
+textLabelSpeed.Position = UDim2.new(0, 0, 0, 95)
+textLabelSpeed.Size = UDim2.new(0, 170, 0, 30)
+textLabelSpeed.BackgroundTransparency = 1
+textLabelSpeed.TextColor3 = Color3.new(1, 1, 1)
+textLabelSpeed.Font = Enum.Font.SourceSansBold
+textLabelSpeed.TextSize = 18
+textLabelSpeed.Text = "Скорость ходьбы"
+textLabelSpeed.TextXAlignment = Enum.TextXAlignment.Left
+
+local textLabel = Instance.new("TextBox")
+textLabel.Parent = page1
+textLabel.Position = UDim2.new(0, 180, 0, 90)
+textLabel.Size = UDim2.new(0, 80, 0, 35)
+textLabel.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+textLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+textLabel.Font = Enum.Font.SourceSansBold
+textLabel.TextSize = 18
+textLabel.Text = "16"
+textLabel.TextXAlignment = Enum.TextXAlignment.Center
+
+-- ===== СТРОКА 2: Высота прыжка =====
+local textLabel21 = Instance.new("TextLabel")
+textLabel21.Parent = page1
+textLabel21.Position = UDim2.new(0, 0, 0, 140)
+textLabel21.Size = UDim2.new(0, 170, 0, 30)
+textLabel21.BackgroundTransparency = 1
+textLabel21.TextColor3 = Color3.new(1, 1, 1)
+textLabel21.Font = Enum.Font.SourceSansBold
+textLabel21.TextSize = 18
+textLabel21.Text = "Высота прыжка"
+textLabel21.TextXAlignment = Enum.TextXAlignment.Left
+
+local textLabel11 = Instance.new("TextBox")
+textLabel11.Parent = page1
+textLabel11.Position = UDim2.new(0, 180, 0, 135)
+textLabel11.Size = UDim2.new(0, 80, 0, 35)
+textLabel11.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+textLabel11.TextColor3 = Color3.fromRGB(255, 255, 255)
+textLabel11.Font = Enum.Font.SourceSansBold
+textLabel11.TextSize = 18
+textLabel11.Text = "7.2"
+textLabel11.TextXAlignment = Enum.TextXAlignment.Center
+
+-- ===== СТРОКА 3: Режим полёта =====
+local textLabelFly = Instance.new("TextLabel")
+textLabelFly.Parent = page1
+textLabelFly.Position = UDim2.new(0, 0, 0, 185)
+textLabelFly.Size = UDim2.new(0, 170, 0, 30)
+textLabelFly.BackgroundTransparency = 1
+textLabelFly.TextColor3 = Color3.new(1, 1, 1)
+textLabelFly.Font = Enum.Font.SourceSansBold
+textLabelFly.TextSize = 18
+textLabelFly.Text = "Режим полёта"
+textLabelFly.TextXAlignment = Enum.TextXAlignment.Left
+
+local toggleBtn = Instance.new("TextButton")
+toggleBtn.Parent = page1
+toggleBtn.Position = UDim2.new(0, 180, 0, 185)
+toggleBtn.Size = UDim2.new(0, 80, 0, 25)
+toggleBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+toggleBtn.BackgroundTransparency = 1
+toggleBtn.Text = "Off"
+toggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+toggleBtn.Font = Enum.Font.SourceSansBold
+toggleBtn.TextSize = 18
+
+-- ===== NOCLIP СТЕНДАЛОН =====
+local noclipLabelPage1 = Instance.new("TextLabel")
+noclipLabelPage1.Parent = page1
+noclipLabelPage1.Position = UDim2.new(0, 0, 0, 420)
+noclipLabelPage1.Size = UDim2.new(0, 170, 0, 30)
+noclipLabelPage1.BackgroundTransparency = 1
+noclipLabelPage1.TextColor3 = Color3.new(1, 1, 1)
+noclipLabelPage1.Font = Enum.Font.SourceSansBold
+noclipLabelPage1.TextSize = 18
+noclipLabelPage1.Text = "Noclip (сквозь стены)"
+noclipLabelPage1.TextXAlignment = Enum.TextXAlignment.Left
+
+local noclipBtnPage1 = Instance.new("TextButton")
+noclipBtnPage1.Parent = page1
+noclipBtnPage1.Position = UDim2.new(0, 180, 0, 420)
+noclipBtnPage1.Size = UDim2.new(0, 80, 0, 25)
+noclipBtnPage1.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+noclipBtnPage1.BackgroundTransparency = 1
+noclipBtnPage1.Text = "Off"
+noclipBtnPage1.TextColor3 = Color3.fromRGB(255, 255, 255)
+noclipBtnPage1.Font = Enum.Font.SourceSansBold
+noclipBtnPage1.TextSize = 18
+
+local isNoclipStandalone = false
+local noclipStandaloneConnection = nil
+
+local function startNoclipStandalone()
+	if noclipStandaloneConnection then return end
+
+	noclipStandaloneConnection = game:GetService("RunService").Heartbeat:Connect(function()
+		local character = player.Character
+		if not character then return end
+
+		for _, part in pairs(character:GetDescendants()) do
+			if part:IsA("BasePart") then
+				part.CanCollide = false
+			end
+		end
+	end)
+
+	noclipBtnPage1.Text = "On"
+	noclipBtnPage1.BackgroundColor3 = Color3.fromRGB(50, 200, 50)
+	print("🚪 Noclip ВКЛЮЧЁН")
+end
+
+local function stopNoclipStandalone()
+	if noclipStandaloneConnection then
+		noclipStandaloneConnection:Disconnect()
+		noclipStandaloneConnection = nil
+	end
+
+	local character = player.Character
+	if character then
+		for _, part in pairs(character:GetDescendants()) do
+			if part:IsA("BasePart") then
+				part.CanCollide = true
+			end
+		end
+	end
+
+	noclipBtnPage1.Text = "Off"
+	noclipBtnPage1.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+	print("🚪 Noclip ВЫКЛЮЧЁН")
+end
+
+noclipBtnPage1.MouseButton1Click:Connect(function()
+	if noclipStandaloneConnection then
+		stopNoclipStandalone()
+	else
+		startNoclipStandalone()
+	end
+end)
+
+-- ===== AUTO AIM (САМОНАВЕДЕНИЕ) =======
+local autoAimLabel = Instance.new("TextLabel")
+autoAimLabel.Parent = page1
+autoAimLabel.Position = UDim2.new(0, 0, 0, 465)
+autoAimLabel.Size = UDim2.new(0, 170, 0, 30)
+autoAimLabel.BackgroundTransparency = 1
+autoAimLabel.TextColor3 = Color3.new(1, 1, 1)
+autoAimLabel.Font = Enum.Font.SourceSansBold
+autoAimLabel.TextSize = 18
+autoAimLabel.Text = "Auto Aim"
+autoAimLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local autoAimBtn = Instance.new("TextButton")
+autoAimBtn.Parent = page1
+autoAimBtn.Position = UDim2.new(0, 180, 0, 465)
+autoAimBtn.Size = UDim2.new(0, 80, 0, 25)
+autoAimBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+autoAimBtn.BackgroundTransparency = 1
+autoAimBtn.Text = "Off"
+autoAimBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+autoAimBtn.Font = Enum.Font.SourceSansBold
+autoAimBtn.TextSize = 18
+
+-- ===== НАСТРОЙКА ДИСТАНЦИИ =====
+local distLabel = Instance.new("TextLabel")
+distLabel.Parent = page1
+distLabel.Position = UDim2.new(0, 0, 0, 505)
+distLabel.Size = UDim2.new(0, 170, 0, 30)
+distLabel.BackgroundTransparency = 1
+distLabel.TextColor3 = Color3.new(1, 1, 1)
+distLabel.Font = Enum.Font.SourceSansBold
+distLabel.TextSize = 18
+distLabel.Text = "Дистанция Auto Aim"
+distLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local distInput = Instance.new("TextBox")
+distInput.Parent = page1
+distInput.Position = UDim2.new(0, 180, 0, 500)
+distInput.Size = UDim2.new(0, 80, 0, 35)
+distInput.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+distInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+distInput.Font = Enum.Font.SourceSansBold
+distInput.TextSize = 18
+distInput.Text = "100"
+distInput.TextXAlignment = Enum.TextXAlignment.Center
+
+local distApplyBtn = Instance.new("TextButton")
+distApplyBtn.Parent = page1
+distApplyBtn.Position = UDim2.new(0, 270, 0, 500)
+distApplyBtn.Size = UDim2.new(0, 60, 0, 35)
+distApplyBtn.BackgroundColor3 = Color3.fromRGB(255, 200, 50)
+distApplyBtn.Text = "Прим"
+distApplyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+distApplyBtn.Font = Enum.Font.SourceSansBold
+distApplyBtn.TextSize = 12
+
+local distCorner = Instance.new("UICorner")
+distCorner.Parent = distApplyBtn
+distCorner.CornerRadius = UDim.new(0, 6)
+
+local aimDistance = 100
+
+distApplyBtn.MouseButton1Click:Connect(function()
+	local val = tonumber(distInput.Text)
+	if val and val > 0 then
+		aimDistance = val
+		print("🎯 Дистанция Auto Aim: " .. aimDistance)
+	else
+		distInput.Text = tostring(aimDistance)
+	end
+end)
+
+distInput.FocusLost:Connect(function()
+	local val = tonumber(distInput.Text)
+	if val and val > 0 then
+		aimDistance = val
+		print("🎯 Дистанция Auto Aim: " .. aimDistance)
+	else
+		distInput.Text = tostring(aimDistance)
+	end
+end)
+
+-- ===== GUI ДЛЯ ОТОБРАЖЕНИЯ HP ЦЕЛИ =====
+local targetGui = Instance.new("ScreenGui")
+targetGui.Name = "TargetGui"
+targetGui.Parent = player:WaitForChild("PlayerGui")
+targetGui.Enabled = false
+
+local targetFrame = Instance.new("Frame")
+targetFrame.Parent = targetGui
+targetFrame.Size = UDim2.new(0, 200, 0, 40)
+targetFrame.Position = UDim2.new(0.5, -100, 0.85, 0)
+targetFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+targetFrame.BackgroundTransparency = 0.5
+targetFrame.BorderSizePixel = 2
+targetFrame.BorderColor3 = Color3.fromRGB(255, 0, 0)
+
+local targetCorner = Instance.new("UICorner")
+targetCorner.Parent = targetFrame
+targetCorner.CornerRadius = UDim.new(0, 8)
+
+local targetName = Instance.new("TextLabel")
+targetName.Parent = targetFrame
+targetName.Size = UDim2.new(1, 0, 0.4, 0)
+targetName.Position = UDim2.new(0, 0, 0, 0)
+targetName.BackgroundTransparency = 1
+targetName.Text = "Цель: Нет"
+targetName.TextColor3 = Color3.fromRGB(255, 255, 255)
+targetName.TextScaled = true
+targetName.Font = Enum.Font.GothamBold
+
+local targetHP = Instance.new("TextLabel")
+targetHP.Parent = targetFrame
+targetHP.Size = UDim2.new(1, 0, 0.4, 0)
+targetHP.Position = UDim2.new(0, 0, 0.5, 0)
+targetHP.BackgroundTransparency = 1
+targetHP.Text = "HP: 0/0"
+targetHP.TextColor3 = Color3.fromRGB(0, 255, 0)
+targetHP.TextScaled = true
+targetHP.Font = Enum.Font.GothamBold
+
+local hpBar = Instance.new("Frame")
+hpBar.Parent = targetFrame
+hpBar.Size = UDim2.new(0, 180, 0, 6)
+hpBar.Position = UDim2.new(0.05, 0, 0.85, 0)
+hpBar.BackgroundColor3 = Color3.fromRGB(50, 255, 50)
+hpBar.BorderSizePixel = 0
+
+local hpBarBg = Instance.new("Frame")
+hpBarBg.Parent = targetFrame
+hpBarBg.Size = UDim2.new(0, 180, 0, 6)
+hpBarBg.Position = UDim2.new(0.05, 0, 0.85, 0)
+hpBarBg.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+hpBarBg.BorderSizePixel = 0
+hpBarBg.ZIndex = 0
+
+local isAutoAim = false
+local autoAimConnection = nil
+local currentTarget = nil
+local currentTargetHumanoid = nil
+local targetUpdateConnection = nil
+local cameraConnection = nil
+
+local function findNearestTarget()
+	local players = game.Players:GetPlayers()
+	local nearest = nil
+	local nearestDist = math.huge
+	local characterPos = character and character:FindFirstChild("HumanoidRootPart")
+
+	if not characterPos then return nil end
+
+	for _, otherPlayer in pairs(players) do
+		if otherPlayer ~= player then
+			local otherChar = otherPlayer.Character
+			if otherChar then
+				local otherRoot = otherChar:FindFirstChild("HumanoidRootPart")
+				local otherHumanoid = otherChar:FindFirstChild("Humanoid")
+				if otherRoot and otherHumanoid and otherHumanoid.Health > 0 then
+					local dist = (characterPos.Position - otherRoot.Position).Magnitude
+					if dist < nearestDist and dist <= aimDistance then
+						nearestDist = dist
+						nearest = otherChar
+					end
+				end
+			end
+		end
+	end
+
+	return nearest, nearestDist
+end
+
+-- ===== ФУНКЦИЯ ОБНОВЛЕНИЯ ЦВЕТА ESP =====
+local function updateESPColor(targetChar)
+	-- Если ESP выключен, ничего не делаем
+	if not espConnection then
+		return
+	end
+
+	local players = game.Players:GetPlayers()
+	for _, otherPlayer in pairs(players) do
+		if otherPlayer ~= player then
+			local otherChar = otherPlayer.Character
+			if otherChar then
+				local highlight = otherChar:FindFirstChild("ESPHighlight")
+				if highlight then
+					if otherChar == targetChar and isAutoAim then
+						-- Если Auto Aim включён и это цель — красный
+						highlight.FillColor = Color3.fromRGB(255, 0, 0)
+						highlight.OutlineColor = Color3.fromRGB(255, 0, 0)
+					else
+						-- Иначе белый
+						highlight.FillColor = Color3.fromRGB(255, 255, 255)
+						highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+					end
+				end
+			end
+		end
+	end
+end
+
+local function updateTargetGUI(targetChar)
+	if not targetChar then
+		targetGui.Enabled = false
+		currentTarget = nil
+		currentTargetHumanoid = nil
+
+		-- Если ESP включён, сбрасываем цвета
+		if espConnection then
+			updateESPColor(nil)
+		end
+
+		if targetUpdateConnection then
+			targetUpdateConnection:Disconnect()
+			targetUpdateConnection = nil
+		end
+		if cameraConnection then
+			cameraConnection:Disconnect()
+			cameraConnection = nil
+		end
+		return
+	end
+
+	local humanoid = targetChar:FindFirstChild("Humanoid")
+	if not humanoid or humanoid.Health <= 0 then
+		targetGui.Enabled = false
+		currentTarget = nil
+		currentTargetHumanoid = nil
+
+		if espConnection then
+			updateESPColor(nil)
+		end
+		return
+	end
+
+	targetGui.Enabled = true
+	currentTarget = targetChar
+	currentTargetHumanoid = humanoid
+
+	-- Обновляем цвета ESP (если включён)
+	if espConnection then
+		updateESPColor(targetChar)
+	end
+
+	targetName.Text = "🎯 " .. targetChar.Name
+
+	targetHP.Text = "HP: " .. math.floor(humanoid.Health) .. "/" .. humanoid.MaxHealth
+
+	local hpPercent = humanoid.Health / humanoid.MaxHealth
+	hpBar.Size = UDim2.new(hpPercent * 0.9, 0, 0, 6)
+
+	if hpPercent > 0.6 then
+		hpBar.BackgroundColor3 = Color3.fromRGB(50, 255, 50)
+	elseif hpPercent > 0.3 then
+		hpBar.BackgroundColor3 = Color3.fromRGB(255, 200, 50)
+	else
+		hpBar.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
+	end
+
+	targetFrame.BorderColor3 = Color3.fromRGB(255, 0, 0)
+
+	-- Наводим камеру на цель
+	local camera = workspace.CurrentCamera
+	if camera and isAutoAim then
+		local rootPart = targetChar:FindFirstChild("HumanoidRootPart")
+		if rootPart then
+			if cameraConnection then
+				cameraConnection:Disconnect()
+			end
+			cameraConnection = game:GetService("RunService").RenderStepped:Connect(function()
+				if isAutoAim and rootPart and rootPart.Parent then
+					local targetPos = rootPart.Position + Vector3.new(0, 1.5, 0)
+					local characterPos = character and character:FindFirstChild("HumanoidRootPart")
+					if characterPos then
+						local lookAt = CFrame.lookAt(characterPos.Position + Vector3.new(0, 1, 0), targetPos)
+						camera.CFrame = camera.CFrame:Lerp(lookAt, 0.3)
+					end
+				end
+			end)
+		end
+	end
+
+	-- Обновляем при изменении HP
+	if targetUpdateConnection then
+		targetUpdateConnection:Disconnect()
+	end
+	targetUpdateConnection = humanoid:GetPropertyChangedSignal("Health"):Connect(function()
+		if humanoid and humanoid.Parent then
+			targetHP.Text = "HP: " .. math.floor(humanoid.Health) .. "/" .. humanoid.MaxHealth
+			local hpPercent = humanoid.Health / humanoid.MaxHealth
+			hpBar.Size = UDim2.new(hpPercent * 0.9, 0, 0, 6)
+			if hpPercent > 0.6 then
+				hpBar.BackgroundColor3 = Color3.fromRGB(50, 255, 50)
+			elseif hpPercent > 0.3 then
+				hpBar.BackgroundColor3 = Color3.fromRGB(255, 200, 50)
+			else
+				hpBar.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
+			end
+			if humanoid.Health <= 0 then
+				targetGui.Enabled = false
+				currentTarget = nil
+				currentTargetHumanoid = nil
+				if espConnection then
+					updateESPColor(nil)
+				end
+				if cameraConnection then
+					cameraConnection:Disconnect()
+					cameraConnection = nil
+				end
+			end
+		end
+	end)
+end
+
+local function autoAimLoop()
+	while isAutoAim and task.wait(0.1) do
+		local targetChar, dist = findNearestTarget()
+
+		if targetChar then
+			updateTargetGUI(targetChar)
+		else
+			updateTargetGUI(nil)
+		end
+	end
+end
+
+local function startAutoAim()
+	if autoAimConnection then return end
+
+	isAutoAim = true
+	autoAimBtn.Text = "On"
+	autoAimBtn.BackgroundColor3 = Color3.fromRGB(50, 200, 50)
+
+	-- Запускаем цикл поиска цели
+	task.spawn(autoAimLoop)
+
+	-- Если ESP включён, обновляем цвета
+	if espConnection then
+		updateESPColor(currentTarget)
+	end
+
+	print("🎯 Auto Aim ВКЛЮЧЁН, Дистанция: " .. aimDistance)
+end
+
+local function stopAutoAim()
+	isAutoAim = false
+	autoAimBtn.Text = "Off"
+	autoAimBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+
+	targetGui.Enabled = false
+	currentTarget = nil
+	currentTargetHumanoid = nil
+
+	-- Если ESP включён, возвращаем все цвета в белый
+	if espConnection then
+		updateESPColor(nil)
+	end
+
+	if cameraConnection then
+		cameraConnection:Disconnect()
+		cameraConnection = nil
+	end
+
+	if targetUpdateConnection then
+		targetUpdateConnection:Disconnect()
+		targetUpdateConnection = nil
+	end
+
+	print("🎯 Auto Aim ВЫКЛЮЧЁН")
+end
+
+autoAimBtn.MouseButton1Click:Connect(function()
+	if isAutoAim then
+		stopAutoAim()
+	else
+		startAutoAim()
+	end
+end)
+
+-- ===== СТРОКА 4: Скорость полёта =====
+local textLabelFlySpeed = Instance.new("TextLabel")
+textLabelFlySpeed.Parent = page1
+textLabelFlySpeed.Position = UDim2.new(0, 0, 0, 230)
+textLabelFlySpeed.Size = UDim2.new(0, 170, 0, 30)
+textLabelFlySpeed.BackgroundTransparency = 1
+textLabelFlySpeed.TextColor3 = Color3.new(1, 1, 1)
+textLabelFlySpeed.Font = Enum.Font.SourceSansBold
+textLabelFlySpeed.TextSize = 18
+textLabelFlySpeed.Text = "Скорость полёта"
+textLabelFlySpeed.TextXAlignment = Enum.TextXAlignment.Left
+
+local textLabel112 = Instance.new("TextBox")
+textLabel112.Parent = page1
+textLabel112.Position = UDim2.new(0, 180, 0, 225)
+textLabel112.Size = UDim2.new(0, 80, 0, 35)
+textLabel112.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+textLabel112.TextColor3 = Color3.fromRGB(255, 255, 255)
+textLabel112.Font = Enum.Font.SourceSansBold
+textLabel112.TextSize = 18
+textLabel112.Text = "50"
+textLabel112.TextXAlignment = Enum.TextXAlignment.Center
+
+-- ===== СТРОКА 5: Noclip при полёте =====
+local textLabelNoclip = Instance.new("TextLabel")
+textLabelNoclip.Parent = page1
+textLabelNoclip.Position = UDim2.new(0, 0, 0, 275)
+textLabelNoclip.Size = UDim2.new(0, 170, 0, 30)
+textLabelNoclip.BackgroundTransparency = 1
+textLabelNoclip.TextColor3 = Color3.new(1, 1, 1)
+textLabelNoclip.Font = Enum.Font.SourceSansBold
+textLabelNoclip.TextSize = 18
+textLabelNoclip.Text = "Noclip при полёте"
+textLabelNoclip.TextXAlignment = Enum.TextXAlignment.Left
+
+local toggleBtn1 = Instance.new("TextButton")
+toggleBtn1.Parent = page1
+toggleBtn1.Position = UDim2.new(0, 180, 0, 275)
+toggleBtn1.Size = UDim2.new(0, 80, 0, 25)
+toggleBtn1.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+toggleBtn1.BackgroundTransparency = 1
+toggleBtn1.Text = "Off"
+toggleBtn1.TextColor3 = Color3.fromRGB(255, 255, 255)
+toggleBtn1.Font = Enum.Font.SourceSansBold
+toggleBtn1.TextSize = 18
+
+-- ===== СТРОКА 6: Кружение =====
+local spinLabel = Instance.new("TextLabel")
+spinLabel.Parent = page1
+spinLabel.Position = UDim2.new(0, 0, 0, 320)
+spinLabel.Size = UDim2.new(0, 170, 0, 30)
+spinLabel.BackgroundTransparency = 1
+spinLabel.TextColor3 = Color3.new(1, 1, 1)
+spinLabel.Font = Enum.Font.SourceSansBold
+spinLabel.TextSize = 18
+spinLabel.Text = "Кружение"
+spinLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local spinBtn = Instance.new("TextButton")
+spinBtn.Parent = page1
+spinBtn.Position = UDim2.new(0, 180, 0, 320)
+spinBtn.Size = UDim2.new(0, 80, 0, 25)
+spinBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+spinBtn.BackgroundTransparency = 1
+spinBtn.Text = "Off"
+spinBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+spinBtn.Font = Enum.Font.SourceSansBold
+spinBtn.TextSize = 18
+
+-- ===== СТРОКА 7: Телепорт к игроку =====
+local tpLabel = Instance.new("TextLabel")
+tpLabel.Parent = page1
+tpLabel.Position = UDim2.new(0, 0, 0, 365)
+tpLabel.Size = UDim2.new(0, 170, 0, 30)
+tpLabel.BackgroundTransparency = 1
+tpLabel.TextColor3 = Color3.new(1, 1, 1)
+tpLabel.Font = Enum.Font.SourceSansBold
+tpLabel.TextSize = 18
+tpLabel.Text = "Телепорт к игроку"
+tpLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local tpInput = Instance.new("TextBox")
+tpInput.Parent = page1
+tpInput.Position = UDim2.new(0, 180, 0, 360)
+tpInput.Size = UDim2.new(0, 120, 0, 35)
+tpInput.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+tpInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+tpInput.Font = Enum.Font.SourceSansBold
+tpInput.TextSize = 16
+tpInput.PlaceholderText = "Имя игрока"
+tpInput.Text = ""
+tpInput.TextXAlignment = Enum.TextXAlignment.Center
+
+local tpBtn = Instance.new("TextButton")
+tpBtn.Parent = page1
+tpBtn.Position = UDim2.new(0, 310, 0, 360)
+tpBtn.Size = UDim2.new(0, 50, 0, 35)
+tpBtn.BackgroundColor3 = Color3.fromRGB(50, 200, 50)
+tpBtn.Text = "ТП"
+tpBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+tpBtn.Font = Enum.Font.SourceSansBold
+tpBtn.TextSize = 16
+
+local tpCorner = Instance.new("UICorner")
+tpCorner.Parent = tpBtn
+tpCorner.CornerRadius = UDim.new(0, 6)
+
+-- ===== СТРОКА 8: Телепорт по координатам =====
+local tpCoordLabel = Instance.new("TextLabel")
+tpCoordLabel.Parent = page1
+tpCoordLabel.Position = UDim2.new(0, 0, 0, 410)
+tpCoordLabel.Size = UDim2.new(0, 170, 0, 30)
+tpCoordLabel.BackgroundTransparency = 1
+tpCoordLabel.TextColor3 = Color3.new(1, 1, 1)
+tpCoordLabel.Font = Enum.Font.SourceSansBold
+tpCoordLabel.TextSize = 18
+tpCoordLabel.Text = "Телепорт по координатам"
+tpCoordLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local tpX = Instance.new("TextBox")
+tpX.Parent = page1
+tpX.Position = UDim2.new(0, 180, 0, 405)
+tpX.Size = UDim2.new(0, 50, 0, 35)
+tpX.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+tpX.TextColor3 = Color3.fromRGB(255, 255, 255)
+tpX.Font = Enum.Font.SourceSansBold
+tpX.TextSize = 16
+tpX.PlaceholderText = "X"
+tpX.Text = "0"
+tpX.TextXAlignment = Enum.TextXAlignment.Center
+
+local tpY = Instance.new("TextBox")
+tpY.Parent = page1
+tpY.Position = UDim2.new(0, 235, 0, 405)
+tpY.Size = UDim2.new(0, 50, 0, 35)
+tpY.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+tpY.TextColor3 = Color3.fromRGB(255, 255, 255)
+tpY.Font = Enum.Font.SourceSansBold
+tpY.TextSize = 16
+tpY.PlaceholderText = "Y"
+tpY.Text = "0"
+tpY.TextXAlignment = Enum.TextXAlignment.Center
+
+local tpZ = Instance.new("TextBox")
+tpZ.Parent = page1
+tpZ.Position = UDim2.new(0, 290, 0, 405)
+tpZ.Size = UDim2.new(0, 50, 0, 35)
+tpZ.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+tpZ.TextColor3 = Color3.fromRGB(255, 255, 255)
+tpZ.Font = Enum.Font.SourceSansBold
+tpZ.TextSize = 16
+tpZ.PlaceholderText = "Z"
+tpZ.Text = "0"
+tpZ.TextXAlignment = Enum.TextXAlignment.Center
+
+local tpCoordBtn = Instance.new("TextButton")
+tpCoordBtn.Parent = page1
+tpCoordBtn.Position = UDim2.new(0, 345, 0, 405)
+tpCoordBtn.Size = UDim2.new(0, 50, 0, 35)
+tpCoordBtn.BackgroundColor3 = Color3.fromRGB(255, 200, 50)
+tpCoordBtn.Text = "ТП"
+tpCoordBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+tpCoordBtn.Font = Enum.Font.SourceSansBold
+tpCoordBtn.TextSize = 16
+
+local tpCoordCorner = Instance.new("UICorner")
+tpCoordCorner.Parent = tpCoordBtn
+tpCoordCorner.CornerRadius = UDim.new(0, 6)
+
+-- ======= ГЛОБАЛЬНЫЕ КНОПКИ ДЛЯ СТРАНИЦЫ 2 =======
+local toggleBtn3 = Instance.new("TextButton")
+toggleBtn3.Name = "toggleBtn3"
+
+local toggleBtn33 = Instance.new("TextButton")
+toggleBtn33.Name = "toggleBtn33"
+
+-- ======= ПЕРЕМЕННЫЕ =======
+local isFlying = false
+local flyConnection = nil
+local bodyVelocity = nil
+local bodyGyro = nil
+local isNoclip = false
+local noclipConnection = nil
+local lightConnection = nil
+local originalAmbient = nil
+local originalBrightness = nil
+local originalOutdoorAmbient = nil
+local originalSky = nil
+local rainbowConnection = nil
+local originalColors = {}
+local isSpinning = false
+local spinConnection = nil
+local currentAngle = 0
+local isEsp = false
+local espConnection = nil
+local espBillboards = {}
+
+-- ======= NOCLIP ФУНКЦИИ (для полёта) =======
+local function startNoclipFly()
+	if noclipConnection then return end
+
+	noclipConnection = game:GetService("RunService").Heartbeat:Connect(function()
+		local character = player.Character
+		if not character then return end
+
+		for _, part in pairs(character:GetDescendants()) do
+			if part:IsA("BasePart") then
+				part.CanCollide = false
+			end
+		end
+	end)
+end
+
+local function stopNoclipFly()
+	if noclipConnection then
+		noclipConnection:Disconnect()
+		noclipConnection = nil
+	end
+
+	local character = player.Character
+	if character then
+		for _, part in pairs(character:GetDescendants()) do
+			if part:IsA("BasePart") then
+				part.CanCollide = true
+			end
+		end
+	end
+end
+
+-- ======= ФУНКЦИИ ПОЛЁТА =======
+local function createFlyParts(rootPart)
+	bodyVelocity = Instance.new("BodyVelocity")
+	bodyVelocity.MaxForce = Vector3.new(4000, 4000, 4000)
+	bodyVelocity.Velocity = Vector3.new(0, 0, 0)
+	bodyVelocity.Parent = rootPart
+
+	bodyGyro = Instance.new("BodyGyro")
+	bodyGyro.MaxTorque = Vector3.new(4000, 4000, 4000)
+	bodyGyro.Parent = rootPart
+end
+
+local function removeFlyParts()
+	if bodyVelocity then
+		bodyVelocity:Destroy()
+		bodyVelocity = nil
+	end
+	if bodyGyro then
+		bodyGyro:Destroy()
+		bodyGyro = nil
+	end
+end
+
+local function updateFly()
+	local rootPart = character:FindFirstChild("HumanoidRootPart")
+	if not rootPart then return end
+
+	local camera = workspace.CurrentCamera
+	if not camera then return end
+
+	local forward = camera.CFrame.LookVector * Vector3.new(1, 0, 1)
+	local right = camera.CFrame.RightVector
+
+	local velocity = Vector3.new(0, 0, 0)
+	local verticalSpeed = 40
+
+	if UserInputService:IsKeyDown(Enum.KeyCode.W) then
+		velocity = velocity + forward * speed
+	end
+	if UserInputService:IsKeyDown(Enum.KeyCode.S) then
+		velocity = velocity - forward * speed
+	end
+	if UserInputService:IsKeyDown(Enum.KeyCode.A) then
+		velocity = velocity - right * speed
+	end
+	if UserInputService:IsKeyDown(Enum.KeyCode.D) then
+		velocity = velocity + right * speed
+	end
+	if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+		velocity = velocity + Vector3.new(0, verticalSpeed, 0)
+	end
+	if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
+		velocity = velocity + Vector3.new(0, -verticalSpeed, 0)
+	end
+
+	bodyVelocity.Velocity = velocity
+	bodyGyro.CFrame = camera.CFrame
+end
+
+local function startFly()
+	if flyConnection then return end
+
+	local rootPart = character:FindFirstChild("HumanoidRootPart")
+	if not rootPart then return end
+
+	humanoid.PlatformStand = true
+	createFlyParts(rootPart)
+	flyConnection = game:GetService("RunService").Heartbeat:Connect(updateFly)
+
+	if toggleBtn1.Text == "On" then
+		startNoclipFly()
+	end
+
+	toggleBtn.Text = "On"
+	toggleBtn.BackgroundColor3 = Color3.fromRGB(50, 200, 50)
+end
+
+local function stopFly()
+	if flyConnection then
+		flyConnection:Disconnect()
+		flyConnection = nil
+	end
+
+	removeFlyParts()
+	humanoid.PlatformStand = false
+	stopNoclipFly()
+
+	toggleBtn.Text = "Off"
+	toggleBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+end
+
+-- ======= РАЗНОЦВЕТНЫЙ СВЕТ =======
+local function startRainbowLight()
+	if lightConnection then return end
+
+	if not originalAmbient then
+		originalAmbient = game.Lighting.Ambient
+		originalBrightness = game.Lighting.Brightness
+		originalOutdoorAmbient = game.Lighting.OutdoorAmbient
+		local sky = game.Lighting:FindFirstChild("Sky")
+		if sky then
+			originalSky = {
+				SkyboxBk = sky.SkyboxBk,
+				SkyboxDn = sky.SkyboxDn,
+				SkyboxFt = sky.SkyboxFt,
+				SkyboxLf = sky.SkyboxLf,
+				SkyboxRt = sky.SkyboxRt,
+				SkyboxUp = sky.SkyboxUp
+			}
+		end
+	end
+
+	lightConnection = game:GetService("RunService").Heartbeat:Connect(function()
+		local hue = tick() * 0.1 % 1
+		local color = Color3.fromHSV(hue, 1, 1)
+
+		game.Lighting.Ambient = color
+		game.Lighting.Brightness = 2
+		game.Lighting.OutdoorAmbient = color
+	end)
+
+	toggleBtn33.Text = "On"
+	toggleBtn33.BackgroundColor3 = Color3.fromRGB(50, 200, 50)
+end
+
+local function stopRainbowLight()
+	if lightConnection then
+		lightConnection:Disconnect()
+		lightConnection = nil
+	end
+
+	if originalAmbient then
+		game.Lighting.Ambient = originalAmbient
+		game.Lighting.Brightness = originalBrightness or 1
+		game.Lighting.OutdoorAmbient = originalOutdoorAmbient or originalAmbient
+	end
+
+	if originalSky then
+		local sky = game.Lighting:FindFirstChild("Sky")
+		if sky then
+			sky.SkyboxBk = originalSky.SkyboxBk
+			sky.SkyboxDn = originalSky.SkyboxDn
+			sky.SkyboxFt = originalSky.SkyboxFt
+			sky.SkyboxLf = originalSky.SkyboxLf
+			sky.SkyboxRt = originalSky.SkyboxRt
+			sky.SkyboxUp = originalSky.SkyboxUp
+		end
+	end
+
+	toggleBtn33.Text = "Off"
+	toggleBtn33.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+end
+
+-- ======= РАЗНОЦВЕТНЫЙ ПЕРСОНАЖ =======
+local function startRainbow()
+	if rainbowConnection then return end
+
+	local character = player.Character
+	if character then
+		for _, part in pairs(character:GetDescendants()) do
+			if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
+				originalColors[part] = part.Color
+			end
+		end
+	end
+
+	rainbowConnection = game:GetService("RunService").Heartbeat:Connect(function()
+		local character = player.Character
+		if not character then return end
+
+		for _, part in pairs(character:GetDescendants()) do
+			if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
+				local hue = (tick() * 0.2 + part.Name:len()) % 1
+				local color = Color3.fromHSV(hue, 1, 1)
+				part.Color = color
+			end
+		end
+	end)
+
+	toggleBtn3.Text = "On"
+	toggleBtn3.BackgroundColor3 = Color3.fromRGB(50, 200, 50)
+end
+
+local function stopRainbow()
+	if rainbowConnection then
+		rainbowConnection:Disconnect()
+		rainbowConnection = nil
+	end
+
+	local character = player.Character
+	if character then
+		for _, part in pairs(character:GetDescendants()) do
+			if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
+				if originalColors[part] then
+					part.Color = originalColors[part]
+				else
+					part.Color = Color3.fromRGB(255, 255, 255)
+				end
+			end
+		end
+	end
+
+	toggleBtn3.Text = "Off"
+	toggleBtn3.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+end
+
+-- ======= КРУЖЕНИЕ ИГРОКА =======
+local function startSpin()
+	if spinConnection then return end
+
+	local rootPart = character:FindFirstChild("HumanoidRootPart")
+	if not rootPart then
+		print("❌ Нет HumanoidRootPart!")
+		return
+	end
+
+	spinConnection = game:GetService("RunService").Heartbeat:Connect(function()
+		if not character or not character.Parent then
+			stopSpin()
+			return
+		end
+
+		local rootPart = character:FindFirstChild("HumanoidRootPart")
+		if not rootPart then return end
+
+		currentAngle = currentAngle + 0.15
+		local newCFrame = CFrame.new(rootPart.Position) * CFrame.Angles(0, currentAngle, 0)
+		rootPart.CFrame = newCFrame
+	end)
+
+	spinBtn.Text = "On"
+	spinBtn.BackgroundColor3 = Color3.fromRGB(50, 200, 50)
+	print("🔄 Кружение ВКЛЮЧЕНО")
+end
+
+local function stopSpin()
+	if spinConnection then
+		spinConnection:Disconnect()
+		spinConnection = nil
+	end
+
+	currentAngle = 0
+	spinBtn.Text = "Off"
+	spinBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+	print("🔄 Кружение ВЫКЛЮЧЕНО")
+end
+
+-- ======= СТРАНИЦА 2 (настройки - Визуалы) =======
+local page2 = Instance.new("Frame")
+page2.Parent = pagesContainer
+page2.Size = UDim2.new(1, 0, 1, 0)
+page2.Position = UDim2.new(0, 0, 0, -60)
+page2.BackgroundTransparency = 1
+page2.Visible = false
+
+local text2 = Instance.new("TextLabel")
+text2.Parent = page2
+text2.Position = UDim2.new(0, 10, 0, 60)
+text2.Size = UDim2.new(0, 200, 0, 25)
+text2.BackgroundTransparency = 1
+text2.TextColor3 = Color3.new(1, 1, 1)
+text2.Font = Enum.Font.SourceSansBold
+text2.TextSize = 22
+text2.Text = "Визуальные эффекты"
+
+-- ===== РАЗНОЦВЕТНЫЙ ПЕРСОНАЖ =====
+local textLabel9 = Instance.new("TextLabel")
+textLabel9.Parent = page2
+textLabel9.Position = UDim2.new(0, 0, 0, 105)
+textLabel9.Size = UDim2.new(0, 200, 0, 30)
+textLabel9.BackgroundTransparency = 1
+textLabel9.TextColor3 = Color3.new(1, 1, 1)
+textLabel9.Font = Enum.Font.SourceSansBold
+textLabel9.TextSize = 18
+textLabel9.Text = "Разноцветный персонаж"
+textLabel9.TextXAlignment = Enum.TextXAlignment.Left
+
+toggleBtn3.Parent = page2
+toggleBtn3.Position = UDim2.new(0, 200, 0, 105)
+toggleBtn3.Size = UDim2.new(0, 80, 0, 25)
+toggleBtn3.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+toggleBtn3.BackgroundTransparency = 1
+toggleBtn3.Text = "Off"
+toggleBtn3.TextColor3 = Color3.fromRGB(255, 255, 255)
+toggleBtn3.Font = Enum.Font.SourceSansBold
+toggleBtn3.TextSize = 18
+
+-- ===== РАЗНОЦВЕТНЫЙ СВЕТ =====
+local textLabelSky = Instance.new("TextLabel")
+textLabelSky.Parent = page2
+textLabelSky.Position = UDim2.new(0, 0, 0, 155)
+textLabelSky.Size = UDim2.new(0, 200, 0, 30)
+textLabelSky.BackgroundTransparency = 1
+textLabelSky.TextColor3 = Color3.new(1, 1, 1)
+textLabelSky.Font = Enum.Font.SourceSansBold
+textLabelSky.TextSize = 18
+textLabelSky.Text = "Разноцветный свет"
+textLabelSky.TextXAlignment = Enum.TextXAlignment.Left
+
+toggleBtn33.Parent = page2
+toggleBtn33.Position = UDim2.new(0, 200, 0, 155)
+toggleBtn33.Size = UDim2.new(0, 80, 0, 25)
+toggleBtn33.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+toggleBtn33.BackgroundTransparency = 1
+toggleBtn33.Text = "Off"
+toggleBtn33.TextColor3 = Color3.fromRGB(255, 255, 255)
+toggleBtn33.Font = Enum.Font.SourceSansBold
+toggleBtn33.TextSize = 18
+
+-- ===== ПОЛЕ ЗРЕНИЯ (FOV) =====
+local fovLabel = Instance.new("TextLabel")
+fovLabel.Parent = page2
+fovLabel.Position = UDim2.new(0, 0, 0, 255)
+fovLabel.Size = UDim2.new(0, 170, 0, 30)
+fovLabel.BackgroundTransparency = 1
+fovLabel.TextColor3 = Color3.new(1, 1, 1)
+fovLabel.Font = Enum.Font.SourceSansBold
+fovLabel.TextSize = 18
+fovLabel.Text = "Поле зрения (FOV)"
+fovLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local fovInput = Instance.new("TextBox")
+fovInput.Parent = page2
+fovInput.Position = UDim2.new(0, 180, 0, 250)
+fovInput.Size = UDim2.new(0, 80, 0, 35)
+fovInput.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+fovInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+fovInput.Font = Enum.Font.SourceSansBold
+fovInput.TextSize = 18
+fovInput.Text = "70"
+fovInput.TextXAlignment = Enum.TextXAlignment.Center
+
+local fovApplyBtn = Instance.new("TextButton")
+fovApplyBtn.Parent = page2
+fovApplyBtn.Position = UDim2.new(0, 270, 0, 250)
+fovApplyBtn.Size = UDim2.new(0, 80, 0, 35)
+fovApplyBtn.BackgroundColor3 = Color3.fromRGB(255, 200, 50)
+fovApplyBtn.Text = "Применить"
+fovApplyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+fovApplyBtn.Font = Enum.Font.SourceSansBold
+fovApplyBtn.TextSize = 14
+
+local fovCorner = Instance.new("UICorner")
+fovCorner.Parent = fovApplyBtn
+fovCorner.CornerRadius = UDim.new(0, 6)
+
+-- ===== ESP (X-RAY) =======
+local espLabel = Instance.new("TextLabel")
+espLabel.Parent = page2
+espLabel.Position = UDim2.new(0, 0, 0, 305)
+espLabel.Size = UDim2.new(0, 170, 0, 30)
+espLabel.BackgroundTransparency = 1
+espLabel.TextColor3 = Color3.new(1, 1, 1)
+espLabel.Font = Enum.Font.SourceSansBold
+espLabel.TextSize = 18
+espLabel.Text = "ESP игроков"
+espLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local espBtn = Instance.new("TextButton")
+espBtn.Parent = page2
+espBtn.Position = UDim2.new(0, 180, 0, 305)
+espBtn.Size = UDim2.new(0, 80, 0, 25)
+espBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+espBtn.BackgroundTransparency = 1
+espBtn.Text = "Off"
+espBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+espBtn.Font = Enum.Font.SourceSansBold
+espBtn.TextSize = 18
+
+-- ===== ФУНКЦИЯ ОБНОВЛЕНИЯ ESP =====
+local function updateESP()
+	local players = game.Players:GetPlayers()
+	local characterPos = character and character:FindFirstChild("HumanoidRootPart")
+
+	for _, otherPlayer in pairs(players) do
+		if otherPlayer ~= player then
+			local otherChar = otherPlayer.Character
+			if otherChar then
+				-- Highlight (подсветка)
+				local highlight = otherChar:FindFirstChild("ESPHighlight")
+				if not highlight then
+					highlight = Instance.new("Highlight")
+					highlight.Name = "ESPHighlight"
+					highlight.Parent = otherChar
+					highlight.FillColor = Color3.fromRGB(255, 255, 255) -- Белый
+					highlight.FillTransparency = 0.8
+					highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+					highlight.OutlineTransparency = 0.3
+				end
+
+				-- Делаем игроков видимыми через стены
+				for _, part in pairs(otherChar:GetDescendants()) do
+					if part:IsA("BasePart") then
+						part.LocalTransparencyModifier = 0.2
+					end
+				end
+
+				-- Billboard с именем и дистанцией
+				local head = otherChar:FindFirstChild("Head")
+				if head then
+					local billboard = head:FindFirstChild("ESPBillboard")
+					if not billboard then
+						billboard = Instance.new("BillboardGui")
+						billboard.Name = "ESPBillboard"
+						billboard.Parent = head
+						billboard.Size = UDim2.new(0, 200, 0, 40)
+						billboard.StudsOffset = Vector3.new(0, 2.5, 0)
+						billboard.AlwaysOnTop = true
+						billboard.MaxDistance = 100
+
+						local nameLabel = Instance.new("TextLabel")
+						nameLabel.Name = "NameLabel"
+						nameLabel.Parent = billboard
+						nameLabel.Size = UDim2.new(1, 0, 0.6, 0)
+						nameLabel.BackgroundTransparency = 1
+						nameLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+						nameLabel.TextScaled = true
+						nameLabel.Font = Enum.Font.GothamBold
+						nameLabel.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+						nameLabel.TextStrokeTransparency = 0.3
+
+						local distLabel = Instance.new("TextLabel")
+						distLabel.Name = "DistLabel"
+						distLabel.Parent = billboard
+						distLabel.Size = UDim2.new(1, 0, 0.4, 0)
+						distLabel.Position = UDim2.new(0, 0, 0.6, 0)
+						distLabel.BackgroundTransparency = 1
+						distLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+						distLabel.TextScaled = true
+						distLabel.Font = Enum.Font.SourceSansBold
+						distLabel.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+						distLabel.TextStrokeTransparency = 0.3
+					end
+
+					-- Обновляем текст
+					billboard = head:FindFirstChild("ESPBillboard")
+					if billboard then
+						local nameLabel = billboard:FindFirstChild("NameLabel")
+						local distLabel = billboard:FindFirstChild("DistLabel")
+
+						if nameLabel then
+							nameLabel.Text = otherPlayer.Name
+						end
+
+						if distLabel and characterPos then
+							local otherRoot = otherChar:FindFirstChild("HumanoidRootPart")
+							if otherRoot then
+								local distance = (characterPos.Position - otherRoot.Position).Magnitude
+								distLabel.Text = string.format("%.1f ст", distance)
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+end
+
+-- ===== ИСПРАВЛЕННЫЙ startESP =====
+local function startESP()
+	if espConnection then return end
+
+	-- Первое обновление
+	updateESP()
+
+	-- Обновляем каждые 0.5 секунды
+	espConnection = game:GetService("RunService").Heartbeat:Connect(function()
+		updateESP()
+	end)
+
+	espBtn.Text = "On"
+	espBtn.BackgroundColor3 = Color3.fromRGB(50, 200, 50)
+
+	-- Если Auto Aim включён, обновляем цвета
+	if isAutoAim then
+		updateESPColor(currentTarget)
+	end
+
+	print("👁️ ESP ВКЛЮЧЁН")
+end
+
+-- ===== ИСПРАВЛЕННЫЙ stopESP =====
+local function stopESP()
+	if espConnection then
+		espConnection:Disconnect()
+		espConnection = nil
+	end
+
+	local players = game.Players:GetPlayers()
+	for _, otherPlayer in pairs(players) do
+		local otherChar = otherPlayer.Character
+		if otherChar then
+			-- Удаляем Highlight
+			local highlight = otherChar:FindFirstChild("ESPHighlight")
+			if highlight then
+				highlight:Destroy()
+			end
+
+			-- Удаляем Billboard
+			local head = otherChar:FindFirstChild("Head")
+			if head then
+				local billboard = head:FindFirstChild("ESPBillboard")
+				if billboard then
+					billboard:Destroy()
+				end
+			end
+
+			-- Возвращаем прозрачность
+			for _, part in pairs(otherChar:GetDescendants()) do
+				if part:IsA("BasePart") then
+					part.LocalTransparencyModifier = 0
+				end
+			end
+		end
+	end
+
+	espBtn.Text = "Off"
+	espBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+	print("👁️ ESP ВЫКЛЮЧЁН")
+end
+
+espBtn.MouseButton1Click:Connect(function()
+	if espConnection then
+		stopESP()
+	else
+		startESP()
+	end
+end)
+
+-- ======= ФУНКЦИЯ ИЗМЕНЕНИЯ FOV =======
+local function changeFOV()
+	local fovValue = tonumber(fovInput.Text)
+	if fovValue then
+		-- Ограничиваем значения
+		if fovValue < 1 then fovValue = 1 end
+		if fovValue > 120 then fovValue = 120 end
+
+		workspace.CurrentCamera.FieldOfView = fovValue
+		fovInput.Text = tostring(fovValue)
+		print("👁️ Поле зрения изменено на: " .. fovValue)
+	else
+		print("❌ Введите число!")
+		fovInput.Text = tostring(workspace.CurrentCamera.FieldOfView)
+	end
+end
+
+fovApplyBtn.MouseButton1Click:Connect(function()
+	changeFOV()
+end)
+
+fovInput.FocusLost:Connect(function()
+	changeFOV()
+end)
+
+-- ===== МУЗЫКА ПО ID =====
+local musicLabel = Instance.new("TextLabel")
+musicLabel.Parent = page2
+musicLabel.Position = UDim2.new(0, 0, 0, 205)
+musicLabel.Size = UDim2.new(0, 170, 0, 30)
+musicLabel.BackgroundTransparency = 1
+musicLabel.TextColor3 = Color3.new(1, 1, 1)
+musicLabel.Font = Enum.Font.SourceSansBold
+musicLabel.TextSize = 18
+musicLabel.Text = "Музыка (ID)"
+musicLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local musicInput = Instance.new("TextBox")
+musicInput.Parent = page2
+musicInput.Position = UDim2.new(0, 180, 0, 200)
+musicInput.Size = UDim2.new(0, 120, 0, 35)
+musicInput.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+musicInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+musicInput.Font = Enum.Font.SourceSansBold
+musicInput.TextSize = 16
+musicInput.PlaceholderText = "ID музыки"
+musicInput.Text = ""
+musicInput.TextXAlignment = Enum.TextXAlignment.Center
+
+local musicPlayBtn = Instance.new("TextButton")
+musicPlayBtn.Parent = page2
+musicPlayBtn.Position = UDim2.new(0, 310, 0, 200)
+musicPlayBtn.Size = UDim2.new(0, 50, 0, 35)
+musicPlayBtn.BackgroundColor3 = Color3.fromRGB(50, 150, 255)
+musicPlayBtn.Text = "▶"
+musicPlayBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+musicPlayBtn.Font = Enum.Font.SourceSansBold
+musicPlayBtn.TextSize = 18
+
+
+local musicCorner1 = Instance.new("UICorner")
+musicCorner1.Parent = musicPlayBtn
+musicCorner1.CornerRadius = UDim.new(0, 6)
+
+
+-- ======= МУЗЫКАЛЬНЫЕ ПЕРЕМЕННЫЕ =======
+local currentSound = nil
+local isMusicPlaying = false
+
+-- ======= ФУНКЦИИ МУЗЫКИ =======
+local function playMusic()
+	local id = musicInput.Text
+	if id == "" then
+		print("❌ Введите ID музыки!")
+		return
+	end
+
+	-- Останавливаем старую музыку
+	if currentSound then
+		currentSound:Stop()
+		currentSound:Destroy()
+		currentSound = nil
+	end
+
+	-- Создаём новый звук
+	currentSound = Instance.new("Sound")
+	currentSound.Parent = player.PlayerGui
+	currentSound.SoundId = "rbxassetid://" .. id
+	currentSound.Volume = 0.5
+	currentSound.Looped = true
+	currentSound:Play()
+
+	isMusicPlaying = true
+	musicPlayBtn.Text = "▶"
+	musicPlayBtn.BackgroundColor3 = Color3.fromRGB(50, 200, 50)
+	print("🎵 Музыка играет! ID: " .. id)
+end
+
+local function stopMusic()
+	if currentSound then
+		currentSound:Stop()
+		currentSound:Destroy()
+		currentSound = nil
+	end
+
+	isMusicPlaying = false
+	musicPlayBtn.Text = "▶"
+	musicPlayBtn.BackgroundColor3 = Color3.fromRGB(50, 150, 255)
+	print("⏹ Музыка остановлена")
+end
+
+-- ======= ПОДКЛЮЧЕНИЯ КНОПОК МУЗЫКИ =======
+musicPlayBtn.MouseButton1Click:Connect(function()
+	if isMusicPlaying then
+		stopMusic()
+	else
+		playMusic()
+	end
+end)
+
+
+-- ======= СТРАНИЦА 3 (инфо + настройки фона) =======
+local page3 = Instance.new("Frame")
+page3.Parent = pagesContainer
+page3.Size = UDim2.new(1, 0, 1, 0)
+page3.Position = UDim2.new(0, 0, 0, -60)
+page3.BackgroundTransparency = 1
+page3.Visible = false
+
+-- Заголовок
+local text3 = Instance.new("TextLabel")
+text3.Parent = page3
+text3.Position = UDim2.new(0, 10, 0, 60)
+text3.Size = UDim2.new(0, 200, 0, 25)
+text3.BackgroundTransparency = 1
+text3.TextColor3 = Color3.new(1, 1, 1)
+text3.Font = Enum.Font.SourceSansBold
+text3.TextSize = 22
+text3.Text = "Настройки фона"
+
+-- ===== ИЗМЕНЕНИЕ ЦВЕТА ФОНА =====
+local bgColorLabel = Instance.new("TextLabel")
+bgColorLabel.Parent = page3
+bgColorLabel.Position = UDim2.new(0, 0, 0, 105)
+bgColorLabel.Size = UDim2.new(0, 170, 0, 30)
+bgColorLabel.BackgroundTransparency = 1
+bgColorLabel.TextColor3 = Color3.new(1, 1, 1)
+bgColorLabel.Font = Enum.Font.SourceSansBold
+bgColorLabel.TextSize = 18
+bgColorLabel.Text = "Цвет фона (R,G,B)"
+bgColorLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local bgColorInput = Instance.new("TextBox")
+bgColorInput.Parent = page3
+bgColorInput.Position = UDim2.new(0, 180, 0, 100)
+bgColorInput.Size = UDim2.new(0, 120, 0, 35)
+bgColorInput.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+bgColorInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+bgColorInput.Font = Enum.Font.SourceSansBold
+bgColorInput.TextSize = 16
+bgColorInput.PlaceholderText = "R,G,B (0-255)"
+bgColorInput.Text = "0,0,0"
+bgColorInput.TextXAlignment = Enum.TextXAlignment.Center
+
+local bgColorBtn = Instance.new("TextButton")
+bgColorBtn.Parent = page3
+bgColorBtn.Position = UDim2.new(0, 310, 0, 100)
+bgColorBtn.Size = UDim2.new(0, 60, 0, 35)
+bgColorBtn.BackgroundColor3 = Color3.fromRGB(255, 200, 50)
+bgColorBtn.Text = "Прим"
+bgColorBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+bgColorBtn.Font = Enum.Font.SourceSansBold
+bgColorBtn.TextSize = 12
+
+local bgColorCorner = Instance.new("UICorner")
+bgColorCorner.Parent = bgColorBtn
+bgColorCorner.CornerRadius = UDim.new(0, 6)
+
+local function changeBackground(color)
+	frame.BackgroundColor3 = color
+	print("🎨 Фон изменён")
+end
+
+bgColorBtn.MouseButton1Click:Connect(function()
+	local rgb = bgColorInput.Text
+	local parts = {}
+	for part in string.gmatch(rgb, "%d+") do
+		table.insert(parts, tonumber(part))
+	end
+
+	if #parts == 3 then
+		local r = math.clamp(parts[1], 0, 255)
+		local g = math.clamp(parts[2], 0, 255)
+		local b = math.clamp(parts[3], 0, 255)
+		local color = Color3.fromRGB(r, g, b)
+		changeBackground(color)
+	else
+		print("❌ Введите значения через запятую! Пример: 255,0,0")
+	end
+end)
+
+bgColorInput.FocusLost:Connect(function()
+	local rgb = bgColorInput.Text
+	local parts = {}
+	for part in string.gmatch(rgb, "%d+") do
+		table.insert(parts, tonumber(part))
+	end
+
+	if #parts == 3 then
+		local r = math.clamp(parts[1], 0, 255)
+		local g = math.clamp(parts[2], 0, 255)
+		local b = math.clamp(parts[3], 0, 255)
+		local color = Color3.fromRGB(r, g, b)
+		changeBackground(color)
+	end
+end)
+
+-- Функция обновления страницы
+local function updatePage()
+	local pages = {page1, page2, page3}
+	local buttons = {btn1, btn2, btn3}
+	local colors = {
+		Color3.fromRGB(80, 80, 80),
+		Color3.fromRGB(80, 80, 80),
+		Color3.fromRGB(80, 80, 80)
+	}
+
+	for i, page in ipairs(pages) do
+		page.Visible = (i == currentPage)
+	end
+
+	for i, btn in ipairs(buttons) do
+		if i == currentPage then
+			btn.BackgroundColor3 = colors[i] or Color3.fromRGB(80, 80, 80)
+		else
+			btn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+		end
+	end
+end
+
+-- Навигация по кнопкам слева
+btn1.MouseButton1Click:Connect(function()
+	currentPage = 1
+	updatePage()
+end)
+
+btn2.MouseButton1Click:Connect(function()
+	currentPage = 2
+	updatePage()
+end)
+
+btn3.MouseButton1Click:Connect(function()
+	currentPage = 3
+	updatePage()
+end)
+
+-- ======= КНОПКА ПОЛЁТА =======
+toggleBtn.MouseButton1Click:Connect(function()
+	isFlying = not isFlying
+
+	if isFlying then
+		startFly()
+	else
+		stopFly()
+	end
+end)
+
+-- ======= КНОПКА NOCLIP (при полёте) =======
+toggleBtn1.MouseButton1Click:Connect(function()
+	if toggleBtn1.Text == "Off" then
+		toggleBtn1.Text = "On"
+		toggleBtn1.BackgroundColor3 = Color3.fromRGB(50, 200, 50)
+
+		if isFlying then
+			startNoclipFly()
+		end
+	else
+		toggleBtn1.Text = "Off"
+		toggleBtn1.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+		stopNoclipFly()
+	end
+end)
+
+-- ======= КНОПКИ РАЗНОЦВЕТНОГО =======
+toggleBtn33.MouseButton1Click:Connect(function()
+	if lightConnection then
+		stopRainbowLight()
+	else
+		startRainbowLight()
+	end
+end)
+
+toggleBtn3.MouseButton1Click:Connect(function()
+	if rainbowConnection then
+		stopRainbow()
+	else
+		startRainbow()
+	end
+end)
+
+-- ======= КНОПКА КРУЖЕНИЯ =======
+spinBtn.MouseButton1Click:Connect(function()
+	isSpinning = not isSpinning
+
+	if isSpinning then
+		startSpin()
+	else
+		stopSpin()
+	end
+end)
+
+-- ======= КНОПКА NOCLIP СТЕНДАЛОН =======
+noclipBtnPage1.MouseButton1Click:Connect(function()
+	if noclipStandaloneConnection then
+		stopNoclipStandalone()
+	else
+		startNoclipStandalone()
+	end
+end)
+
+-- ======= ТЕЛЕПОРТ К ИГРОКУ =======
+tpBtn.MouseButton1Click:Connect(function()
+	local targetName = tpInput.Text
+	if targetName == "" then
+		print("❌ Введите имя игрока!")
+		return
+	end
+
+	local targetPlayer = game.Players:FindFirstChild(targetName)
+	if not targetPlayer then
+		print("❌ Игрок " .. targetName .. " не найден!")
+		return
+	end
+
+	local targetCharacter = targetPlayer.Character
+	if not targetCharacter then
+		print("❌ У игрока " .. targetName .. " нет персонажа!")
+		return
+	end
+
+	local targetRoot = targetCharacter:FindFirstChild("HumanoidRootPart")
+	if not targetRoot then
+		print("❌ Не найден HumanoidRootPart у " .. targetName)
+		return
+	end
+
+	local character = player.Character
+	if not character then
+		print("❌ У вас нет персонажа!")
+		return
+	end
+
+	local rootPart = character:FindFirstChild("HumanoidRootPart")
+	if not rootPart then
+		print("❌ У вас нет HumanoidRootPart!")
+		return
+	end
+
+	local targetPos = targetRoot.Position
+	rootPart.CFrame = CFrame.new(targetPos + Vector3.new(0, 2, 0))
+
+	print("✅ Телепорт к " .. targetName .. " выполнен!")
+end)
+
+-- ======= ТЕЛЕПОРТ ПО КООРДИНАТАМ =======
+tpCoordBtn.MouseButton1Click:Connect(function()
+	local x = tonumber(tpX.Text) or 0
+	local y = tonumber(tpY.Text) or 0
+	local z = tonumber(tpZ.Text) or 0
+
+	local character = player.Character
+	if not character then
+		print("❌ У вас нет персонажа!")
+		return
+	end
+
+	local rootPart = character:FindFirstChild("HumanoidRootPart")
+	if not rootPart then
+		print("❌ У вас нет HumanoidRootPart!")
+		return
+	end
+
+	rootPart.CFrame = CFrame.new(Vector3.new(x, y, z))
+	print("✅ Телепорт на координаты: " .. x .. ", " .. y .. ", " .. z)
+end)
+
+-- ======= ОБНОВЛЕНИЕ СКОРОСТИ =======
+textLabel.FocusLost:Connect(function()
+	local speedVal = tonumber(textLabel.Text)
+	if speedVal then
+		humanoid.WalkSpeed = speedVal
+	else
+		textLabel.Text = tostring(humanoid.WalkSpeed)
+	end
+end)
+
+textLabel11.FocusLost:Connect(function()
+	local jump = tonumber(textLabel11.Text)
+	if jump then
+		humanoid.JumpHeight = jump
+	else
+		textLabel11.Text = tostring(humanoid.JumpHeight)
+	end
+end)
+
+textLabel112.FocusLost:Connect(function()
+	local flySpeed = tonumber(textLabel112.Text)
+	if flySpeed then
+		speed = flySpeed
+	else
+		textLabel112.Text = tostring(speed)
+	end
+end)
+
+-- ======= КНОПКА CLOSE =======
+close.MouseButton1Click:Connect(function()
+	if isFlying then
+		stopFly()
+		isFlying = false
+	end
+
+	if lightConnection then
+		stopRainbowLight()
+	end
+
+	if rainbowConnection then
+		stopRainbow()
+	end
+
+	if noclipConnection then
+		stopNoclipFly()
+	end
+
+	if isSpinning then
+		stopSpin()
+		isSpinning = false
+	end
+
+	if noclipStandaloneConnection then
+		stopNoclipStandalone()
+	end
+
+	if humanoid.WalkSpeed ~= 16 then
+		humanoid.WalkSpeed = 16
+	end
+	if humanoid.JumpHeight ~= 7.2 then
+		humanoid.JumpHeight = 7.2
+	end
+
+	gui:Destroy()
+	print("🗑️ GUI закрыт, всё выключено")
+end)
+
+gui.Enabled = false
+
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+	if gameProcessed then return end
+
+	if input.KeyCode == Enum.KeyCode.Zero then
+		if s == 1 then
+			gui.Enabled = true
+			s = 0
+		else
+			gui.Enabled = false  
+			s = 1
+		end
+	end
+end)
+
+humanoid.WalkSpeed = 16
+humanoid.JumpHeight = 7.2
+updatePage()
+
+textLabelgg.Text = "Чтобы Активировать нажмите кнопку 0"
+wait(3) 
+gui1:Destroy()
+
+-- ======= ФУНКЦИЯ ПОЛНОГО ВЫКЛЮЧЕНИЯ ВСЕГО =======
+local function disableAll()
+	-- Выключаем полёт
+	if isFlying then
+		stopFly()
+		isFlying = false
+	end
+
+	-- Выключаем Noclip при полёте
+	if noclipConnection then
+		stopNoclipFly()
+	end
+
+	-- Выключаем разноцветный свет
+	if lightConnection then
+		stopRainbowLight()
+	end
+
+	-- Выключаем разноцветный персонаж
+	if rainbowConnection then
+		stopRainbow()
+	end
+
+	-- Выключаем кружение
+	if isSpinning then
+		stopSpin()
+		isSpinning = false
+	end
+
+	-- Выключаем Auto Aim
+	if isAutoAim then
+		stopAutoAim()
+	end
+
+	-- Выключаем ESP
+	if espConnection then
+		stopESP()
+	end
+
+	-- Выключаем музыку
+	if isMusicPlaying then
+		stopMusic()
+	end
+
+	-- Выключаем Noclip стендалон
+	if noclipStandaloneConnection then
+		stopNoclipStandalone()
+	end
+
+	-- Сбрасываем скорость и прыжок
+	humanoid.WalkSpeed = 16
+	humanoid.JumpHeight = 7.2
+
+	-- Сбрасываем FOV
+	if workspace.CurrentCamera then
+		workspace.CurrentCamera.FieldOfView = 70
+		fovInput.Text = "70"
+	end
+
+	-- Сбрасываем кнопки
+	toggleBtn.Text = "Off"
+	toggleBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+	toggleBtn1.Text = "Off"
+	toggleBtn1.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+	toggleBtn3.Text = "Off"
+	toggleBtn3.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+	toggleBtn33.Text = "Off"
+	toggleBtn33.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+	spinBtn.Text = "Off"
+	spinBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+	autoAimBtn.Text = "Off"
+	autoAimBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+	espBtn.Text = "Off"
+	espBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+	noclipBtnPage1.Text = "Off"
+	noclipBtnPage1.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+
+	-- Сбрасываем текстовые поля
+	textLabel.Text = "16"
+	textLabel11.Text = "7.2"
+	textLabel112.Text = "50"
+
+	print("🗑️ Всё выключено!")
+end
+
+humanoid.Died:Connect(function()
+	disableAll()
+	print("💀 Всё сброшено после смерти")
+end)
+
+player.CharacterAdded:Connect(function(newCharacter)
+	character = newCharacter
+	humanoid = newCharacter:WaitForChild("Humanoid")
+end)
